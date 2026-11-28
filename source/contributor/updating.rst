@@ -24,18 +24,15 @@ additionally submit a pull request on your behalf:
       --packages <my-package-name> \
       --create-pr
 
-By default, subrecipes  will be ignored for updating unless
-they specifically have the following in their ``extra`` block:
+Autobump skips historical version subdirectories by default. To opt in a
+subrecipe such as ``packagename/0.5/meta.yaml``, set ``extra.autobump.enable``
+to ``true`` in that file.
 
 .. code-block:: yaml
 
     extra:
-      watch:
-        enable: yes
-
-E.g., ``packagename/meta.yaml`` is the main recipe, and
-``packagename/0.5/meta.yaml`` is a subrecipe. So ``packagename/0.5/meta.yaml``
-needs the above ``extra`` block if it should ever be automatically updated.
+      autobump:
+        enable: true
 
 
 How it works
