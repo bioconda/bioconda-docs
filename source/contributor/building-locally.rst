@@ -72,6 +72,35 @@ omitting the ``--docker`` and ``--mulled-build-and-test`` options.
      <https://anaconda.org>`_ for uploading packages or running
      ``bioconda-utils duplicates --remove``.
 
+Inspect a build or test environment with conda debug
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Use ``conda debug`` from an environment that has ``conda-build`` installed.
+From your ``bioconda-recipes`` checkout, pass a recipe directory containing
+``meta.yaml`` to prepare its build and host environments and fetch the source.
+
+.. code-block:: bash
+
+    conda debug -c conda-forge -c bioconda recipes/<package>
+
+Copy the environment setup command printed at the end of the output into
+your shell. You can then examine the work directory or run the generated
+build script with ``bash conda_build.sh`` on Linux or macOS.
+
+To investigate a failed test after a successful build, pass the path to the
+local package archive.
+
+.. code-block:: bash
+
+    conda debug -c conda-forge -c bioconda /path/to/package.conda
+
+The command prepares the test environment and prints the setup command.
+After entering that environment, follow its instructions for running the
+test script. Match the channels, platform, and build variant to the failing
+build when comparing results. See the `conda-build debugging guide
+<https://docs.conda.io/projects/conda-build/en/stable/user-guide/recipes/debugging.html>`_
+for selecting one output from a multi-output recipe.
+
 Other CLI Commands
 ~~~~~~~~~~~~~~~~~~~
 
