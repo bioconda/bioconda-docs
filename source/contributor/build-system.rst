@@ -5,9 +5,9 @@ Build system
    Generalized descriptions to reflect multiple CI systems in use
 
 The build system for Bioconda takes recipes and converts them into conda
-packages that are uploaded to anaconda.org as well as Docker containers that
-are uploaded to quay.io as part of the Biocontainers project. All of this
-happens in a transparent way, with all build logs available for inspection. The
+packages that are uploaded to anaconda.org. Eligible Linux builds also produce
+containers that are uploaded to quay.io as part of the Biocontainers project.
+All of this happens with build logs available for inspection. The
 code for the build system can be found in `bioconda-utils
 <https://github.com/bioconda/bioconda-utils>`_, but parts are also with the
 ``bioconda-recipes`` repo. This document serves as a high-level overview; the
@@ -39,12 +39,18 @@ starts with a fresh VM, so we need to create the entire bioconda-build system
 environment from scratch for each build. When possible, we take advantage of
 caching offered by the CI platform.
 
-When testing locally, we use the
-``quay.io/bioconda/bioconda-utils-build-env-cos7`` Docker container to avoid changing the
-local system. This container is defined by `this Dockerfile
-<https://github.com/bioconda/bioconda-utils/blob/master/Dockerfile>`_.
+Linux and macOS builds
+~~~~~~~~~~~~~~~~~~~~~~
 
+Linux pull request jobs build in Docker and can rerun recipe tests in a
+minimal Linux container. The macOS jobs set up the macOS SDK and run the
+build and recipe tests natively on the runner without Docker or a mulled
+container test. Intel macOS pull request jobs run on GitHub Actions. Recipes
+that opt in to Apple silicon builds are tested on CircleCI.
 
+To debug a recipe locally on macOS, use the native build steps in
+:doc:`building-locally` and omit the Docker and mulled test options. Use
+Docker to investigate issues specific to the Linux build or container test.
 
 Build steps
 ~~~~~~~~~~~
@@ -71,10 +77,10 @@ orchestrated by bioconda-utils.
     - package with that version number and build number does not exist in
       bioconda channel
 
-- **Isolated test.** Upon successfully building and testing via
-  ``conda-build``, the built package is added to a minimal BusyBox container
-  using ``mulled-build`` (maintained in `galaxy-tool-util
-  <https://docs.galaxyproject.org/en/latest/admin/special_topics/mulled_containers.html#automatic-build-of-linux-containers>`_). This acts as a more
+- **Isolated Linux test.** When the mulled test is enabled and the recipe
+  builds and passes its package tests, ``mulled-build`` places the Linux
+  package in a minimal BusyBox container. The tool is maintained in `galaxy-tool-util
+  <https://docs.galaxyproject.org/en/latest/admin/special_topics/mulled_containers.html#automatic-build-of-linux-containers>`_. This acts as a more
   stringent test than ``conda-build`` alone, because the BusyBox container
   purposefully is missing many system libraries (like libgcc) that may be
   present in the CentOS 7 container. Note that it is common for a package to
@@ -84,8 +90,8 @@ orchestrated by bioconda-utils.
 - **Report.** If we are on a pull request, report the successful test back to
   the GitHub PR, at which time it can be merged into the master branch
 
-- **Upload.** If we are on the master branch, then upload the built conda
-  package to anaconda.org, and upload the BusyBox container to quay.io
+- **Upload.** If we are on the master branch, upload the conda package to
+  anaconda.org and any resulting Linux container to quay.io.
 
 - **Use!** As soon as the package is uploaded to anaconda.org, it is available
   for installing via ``conda``. As soon as the BusyBox container is uploaded to
