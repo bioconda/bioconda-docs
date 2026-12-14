@@ -7,6 +7,7 @@ Developer Docs
 
     updating-bioconda-utils
     bulk
+    repair-containers
     repodata_patching
     ci-inventory
     dockerfile-inventory
